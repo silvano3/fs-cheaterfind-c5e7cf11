@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CheaterFind — Your scan is ready</title>
+<link rel="stylesheet" href="assets/design.css">
+<style>
+body { background: var(--c-bg); }
+
+/* Header */
+.pw-header { padding: 14px 24px; display: flex; align-items: center; justify-content: space-between; background: #fff; border-bottom: 1px solid var(--c-border); position: sticky; top: 0; z-index: 10; }
+.logo { font-family: var(--f-display); font-size: 22px; color: var(--c-fg); display: flex; align-items: center; gap: 6px; }
+.logo-icon { width: 24px; height: 24px; background: var(--grad-cta); border-radius: 6px; display: grid; place-items: center; color: #fff; font-family: var(--f-display); font-size: 14px; }
+
+/* Timer banner */
+.timer-banner { background: linear-gradient(90deg, #DC2626 0%, #EA580C 100%); color: #fff; padding: 12px 24px; display: flex; gap: 12px; justify-content: center; align-items: center; font-size: 14px; font-weight: 600; position: sticky; top: 53px; z-index: 9; }
+.timer-banner svg { animation: pulse-scale 1.5s infinite; }
+@keyframes pulse-scale { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+.timer { font-family: var(--f-display); font-size: 22px; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; background: rgba(0,0,0,0.18); padding: 2px 10px; border-radius: var(--r-sm); }
+
+/* Result hero */
+.result { padding: 32px 24px 16px; }
+.result-card { max-width: 880px; margin: 0 auto; background: #fff; border: 1px solid var(--c-border); border-radius: var(--r-xl); padding: 32px; box-shadow: var(--shadow); }
+.result-top { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+.result-score { width: 120px; height: 120px; flex: 0 0 120px; }
+.result-info h1 { font-family: var(--f-heading); font-size: clamp(22px, 3vw, 28px); color: var(--c-fg); margin: 0 0 6px; }
+.result-info .sub { color: var(--c-muted-fg); font-size: 14px; margin: 0 0 12px; }
+.result-info .stats { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; }
+.result-info .stats span { display: flex; align-items: center; gap: 6px; color: var(--c-fg-soft); }
+.result-info .stats strong { color: var(--c-destructive); font-family: var(--f-display); font-size: 19px; }
+
+/* Preview row */
+.preview-grid { margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; }
+.preview-thumb { aspect-ratio: 1; border-radius: var(--r); background: linear-gradient(135deg, var(--c-secondary), var(--c-accent)); filter: blur(8px); position: relative; }
+.preview-thumb::after { content: '🔒'; position: absolute; inset: 0; display: grid; place-items: center; font-size: 20px; filter: blur(0); }
+
+/* Pricing */
+.pricing-section { padding: 16px 24px 32px; }
+.pricing-wrap { max-width: 880px; margin: 0 auto; }
+.pricing-title { font-family: var(--f-display); font-size: clamp(32px, 5vw, 44px); text-align: center; color: var(--c-fg); margin: 24px 0 8px; line-height: 1; }
+.pricing-sub { text-align: center; color: var(--c-muted-fg); font-size: 15px; margin: 0 0 24px; }
+
+.tiers { display: grid; gap: 14px; }
+@media (min-width: 760px) { .tiers { grid-template-columns: repeat(3, 1fr); align-items: stretch; } }
+.tier { background: #fff; border: 2px solid var(--c-border); border-radius: var(--r-xl); padding: 24px 20px; cursor: pointer; transition: all var(--t); position: relative; display: flex; flex-direction: column; }
+.tier:hover { border-color: var(--c-secondary); }
+.tier.selected { border-color: var(--c-accent); background: linear-gradient(180deg, #FFF7ED 0%, #FFFFFF 70%); box-shadow: var(--shadow); transform: translateY(-2px); }
+.tier-radio { position: absolute; top: 18px; right: 18px; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--c-border-strong); transition: all var(--t-fast); display: grid; place-items: center; }
+.tier.selected .tier-radio { border-color: var(--c-accent); background: var(--c-accent); }
+.tier.selected .tier-radio::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #fff; }
+.tier-badge { display: inline-block; padding: 4px 10px; border-radius: var(--r-full); background: var(--grad-cta); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 12px; }
+.tier-name { font-family: var(--f-heading); font-size: 18px; color: var(--c-fg); margin: 0 0 6px; }
+.tier-cadence { font-size: 13px; color: var(--c-muted-fg); margin: 0 0 16px; }
+.tier-save { display: inline-block; padding: 3px 10px; background: #DCFCE7; color: #15803D; font-size: 11px; font-weight: 700; border-radius: var(--r-full); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+.tier-price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+.tier-price { font-family: var(--f-display); font-size: 36px; color: var(--c-fg); line-height: 1; }
+.tier-old { font-size: 16px; color: var(--c-muted-fg); text-decoration: line-through; }
+.tier-period { font-size: 13px; color: var(--c-muted-fg); }
+.tier-renewal { font-size: 11px; color: var(--c-muted-fg); margin-top: auto; padding-top: 12px; line-height: 1.4; }
+.tier.most-popular { border-color: var(--c-accent); position: relative; }
+.tier.most-popular::before { content: 'MOST POPULAR'; position: absolute; top: -10px; left: 50%; transform: translateX(-50%); background: var(--grad-cta); color: #fff; padding: 4px 12px; border-radius: var(--r-full); font-size: 10px; font-weight: 700; letter-spacing: 0.1em; box-shadow: var(--shadow); }
+
+/* Pricing disclosure */
+.disclosure { margin: 20px 0 12px; background: var(--c-muted); border-radius: var(--r); padding: 14px 18px; font-size: 12px; color: var(--c-muted-fg); line-height: 1.5; }
+.disclosure strong { color: var(--c-fg); }
+
+/* CTA block */
+.cta-block { text-align: center; margin: 8px 0 32px; }
+.cta-block .btn { font-size: 19px; padding: 20px 36px; min-width: 320px; }
+.cta-block .micro { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 12px; font-size: 12px; color: var(--c-muted-fg); }
+.cta-block .micro span { display: inline-flex; align-items: center; gap: 4px; }
+.cta-block .micro svg { color: var(--c-success); }
+
+/* Bonus card */
+.bonus-card { max-width: 880px; margin: 0 auto 32px; background: linear-gradient(135deg, #1F1314 0%, #3B1A1F 100%); color: #fff; border-radius: var(--r-xl); padding: 32px; display: grid; gap: 24px; }
+@media (min-width: 700px) { .bonus-card { grid-template-columns: 1.4fr 1fr; align-items: center; } }
+.bonus-card .bonus-badge { display: inline-block; padding: 4px 12px; background: var(--c-accent); color: #fff; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; border-radius: var(--r-full); margin-bottom: 12px; text-transform: uppercase; }
+.bonus-card h3 { font-family: var(--f-heading); font-size: clamp(24px, 3vw, 30px); margin: 0 0 12px; line-height: 1.2; }
+.bonus-card p { color: rgba(255,255,255,0.85); font-size: 14px; line-height: 1.6; margin: 0 0 12px; }
+.bonus-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; font-size: 14px; }
+.bonus-list li { display: flex; align-items: center; gap: 8px; }
+.bonus-list svg { color: var(--c-accent-hot); flex-shrink: 0; }
+.bonus-mock { background: #fff; border-radius: var(--r-lg); padding: 22px; color: var(--c-fg); text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.4); transform: rotate(-3deg); transition: transform var(--t-spring); }
+.bonus-mock:hover { transform: rotate(0deg) scale(1.02); }
+.bonus-mock .book-eyebrow { font-size: 11px; letter-spacing: 0.2em; color: var(--c-accent); text-transform: uppercase; font-weight: 700; margin-bottom: 8px; }
+.bonus-mock .book-title { font-family: var(--f-heading); font-size: 22px; line-height: 1.15; margin: 0 0 8px; }
+.bonus-mock .book-sub { font-size: 12px; color: var(--c-muted-fg); margin: 0 0 14px; }
+.bonus-mock .book-author { font-size: 11px; color: var(--c-muted-fg); border-top: 1px solid var(--c-border); padding-top: 10px; }
+.bonus-mock .book-author strong { color: var(--c-fg); }
+
+/* Trust row */
+.trust-grid { max-width: 880px; margin: 0 auto 32px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 0 24px; }
+.trust-item { background: #fff; border: 1px solid var(--c-border); border-radius: var(--r); padding: 18px 12px; text-align: center; }
+.trust-item svg { color: var(--c-accent); margin-bottom: 8px; }
+.trust-item strong { display: block; font-size: 13px; color: var(--c-fg); font-family: var(--f-heading); margin-bottom: 2px; }
+.trust-item small { font-size: 11px; color: var(--c-muted-fg); }
+
+/* Reviews */
+.reviews-pw { background: #fff; padding: 48px 24px; }
+.reviews-pw .container { max-width: 880px; margin: 0 auto; }
+.reviews-pw h2 { font-family: var(--f-heading); font-size: 26px; text-align: center; color: var(--c-fg); margin: 0 0 6px; }
+.reviews-pw .rating { text-align: center; margin-bottom: 28px; }
+.reviews-pw .rating .stars { font-size: 22px; color: var(--c-warning); margin-bottom: 4px; }
+.reviews-pw .rating p { font-size: 13px; color: var(--c-muted-fg); margin: 0; }
+.review-row { background: var(--c-bg); border-radius: var(--r); padding: 18px 20px; margin-bottom: 12px; }
+.review-row .head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.review-row .avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--c-secondary), var(--c-accent)); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 12px; }
+.review-row strong { font-size: 14px; }
+.review-row small { color: var(--c-muted-fg); font-size: 12px; }
+.review-row p { font-size: 14px; line-height: 1.5; margin: 0; color: var(--c-fg); }
+
+/* FAQ */
+.faq-pw { background: var(--c-bg); padding: 48px 24px; }
+.faq-pw .container { max-width: 720px; margin: 0 auto; }
+.faq-pw h2 { font-family: var(--f-heading); font-size: 26px; text-align: center; margin: 0 0 24px; }
+.faq-item { background: #fff; border: 1px solid var(--c-border); border-radius: var(--r); margin-bottom: 10px; }
+.faq-item summary { padding: 16px 20px; cursor: pointer; font-weight: 600; font-size: 15px; color: var(--c-fg); display: flex; justify-content: space-between; align-items: center; list-style: none; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary::after { content: '+'; font-size: 22px; color: var(--c-accent); transition: transform var(--t); }
+.faq-item[open] summary::after { transform: rotate(45deg); }
+.faq-content { padding: 0 20px 16px; color: var(--c-muted-fg); font-size: 14px; line-height: 1.6; }
+
+/* Sticky CTA bar */
+.sticky-cta { position: fixed; bottom: 0; left: 0; right: 0; padding: 14px 24px; background: rgba(255,255,255,0.97); backdrop-filter: blur(16px); border-top: 1px solid var(--c-border); display: none; gap: 12px; align-items: center; z-index: 50; box-shadow: 0 -10px 30px rgba(0,0,0,0.08); }
+.sticky-cta.show { display: flex; }
+.sticky-cta .info { flex: 1; font-size: 12px; color: var(--c-muted-fg); }
+.sticky-cta .info strong { color: var(--c-fg); display: block; font-size: 15px; }
+.sticky-cta .btn { padding: 14px 24px; font-size: 15px; }
+
+/* Footer */
+footer.foot { background: #1F1314; color: #94A3B8; padding: 40px 0 24px; font-size: 13px; text-align: center; }
+footer.foot a { color: #94A3B8; text-decoration: none; margin: 0 12px; }
+footer.foot p { max-width: 700px; margin: 0 auto 12px; line-height: 1.6; font-size: 12px; }
+
+/* Confidence ring */
+.ring-svg circle.bg { stroke: var(--c-muted); fill: none; }
+.ring-svg circle.fg { stroke: var(--c-accent); fill: none; transform: rotate(-90deg); transform-origin: center; stroke-linecap: round; transition: stroke-dashoffset 1s ease-out; }
+.ring-text { font-family: var(--f-display); font-size: 32px; fill: var(--c-fg); text-anchor: middle; dominant-baseline: middle; }
+.ring-label { font-size: 9px; fill: var(--c-muted-fg); text-anchor: middle; dominant-baseline: middle; letter-spacing: 1.5px; }
+</style>
+</head>
+<body>
+
+<header class="pw-header">
+  <a class="logo" href="index.html">
+    <span class="logo-icon">CF</span>
+    <span>CheaterFind</span>
+  </a>
+  <span style="font-size: 12px; color: var(--c-muted-fg); display: flex; align-items: center; gap: 6px;">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--c-success)" stroke-width="2.5"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+    Secure checkout
+  </span>
+</header>
+
+<div class="timer-banner">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+  <span>Limited-time offer expires in</span>
+  <span class="timer" id="timer">09:54</span>
+</div>
+
+<section class="result">
+  <div class="result-card fade-up">
+    <div class="result-top">
+      <svg class="result-score ring-svg" viewBox="0 0 120 120" aria-label="Activity score 87 of 100">
+        <circle class="bg" cx="60" cy="60" r="50" stroke-width="10"/>
+        <circle class="fg" cx="60" cy="60" r="50" stroke-width="10" stroke-dasharray="314.16" stroke-dashoffset="40.84"/>
+        <text class="ring-text" x="60" y="58">87</text>
+        <text class="ring-label" x="60" y="76">ACTIVITY</text>
+      </svg>
+      <div class="result-info">
+        <h1>Scan complete for Alex</h1>
+        <p class="sub">29 yr old · Brooklyn, NY · 7 apps scanned</p>
+        <div class="stats">
+          <span><strong>3</strong> active profiles found</span>
+          <span><strong>9d</strong> latest activity</span>
+          <span><strong>2y 4m</strong> oldest profile</span>
+        </div>
+      </div>
+    </div>
+    <div class="preview-grid" aria-label="Hidden profile previews">
+      <div class="preview-thumb"></div>
+      <div class="preview-thumb"></div>
+      <div class="preview-thumb"></div>
+      <div class="preview-thumb" style="opacity:0.7"></div>
+      <div class="preview-thumb" style="opacity:0.5"></div>
+      <div class="preview-thumb" style="opacity:0.4"></div>
+    </div>
+  </div>
+</section>
+
+<section class="pricing-section">
+  <div class="pricing-wrap">
+    <h2 class="pricing-title">Unlock the full report</h2>
+    <p class="pricing-sub">Cancel anytime · 30-day money-back guarantee · No fine-print surprises</p>
+
+    <div class="tiers" id="tiers">
+      <button type="button" class="tier" data-tier="1" data-price="9.99" data-full="19.99">
+        <span class="tier-radio"></span>
+        <span class="tier-save">SAVE 50%</span>
+        <h3 class="tier-name">1 Scan / month</h3>
+        <p class="tier-cadence">1 fresh scan every 30 days</p>
+        <div class="tier-price-row">
+          <span class="tier-price">$9.99</span>
+          <span class="tier-old">$19.99</span>
+        </div>
+        <span class="tier-period">first month, then $19.99/mo</span>
+        <p class="tier-renewal">Renews monthly at $19.99. Cancel anytime in 2 clicks.</p>
+      </button>
+
+      <button type="button" class="tier most-popular selected" data-tier="3" data-price="14.99" data-full="34.99">
+        <span class="tier-radio"></span>
+        <span class="tier-save">SAVE 57%</span>
+        <h3 class="tier-name">3 Scans / month</h3>
+        <p class="tier-cadence">Re-scan up to 3 people every 30 days</p>
+        <div class="tier-price-row">
+          <span class="tier-price">$14.99</span>
+          <span class="tier-old">$34.99</span>
+        </div>
+        <span class="tier-period">first month, then $34.99/mo</span>
+        <p class="tier-renewal">Renews monthly at $34.99. Cancel anytime in 2 clicks.</p>
+      </button>
+
+      <button type="button" class="tier" data-tier="unlimited" data-price="19.99" data-full="49.99">
+        <span class="tier-radio"></span>
+        <span class="tier-save">SAVE 60%</span>
+        <h3 class="tier-name">Unlimited</h3>
+        <p class="tier-cadence">Scan + monitor as many people as you want</p>
+        <div class="tier-price-row">
+          <span class="tier-price">$19.99</span>
+          <span class="tier-old">$49.99</span>
+        </div>
+        <span class="tier-period">first month, then $49.99/mo</span>
+        <p class="tier-renewal">Renews monthly at $49.99. Cancel anytime in 2 clicks.</p>
+      </button>
+    </div>
+
+    <div class="disclosure">
+      <strong>How billing works:</strong> You'll be charged the discounted first-month price above (currently <span id="discPrice">$14.99</span>) at checkout. Starting next month, your subscription auto-renews at the full price of <span id="fullPrice">$34.99</span>/month. <strong>Cancel anytime</strong> from your account page — no calls, no retention pitch.
+    </div>
+
+    <div class="cta-block">
+      <button class="btn btn-primary btn-lg" id="ctaBtn">Get my full report →</button>
+      <div class="micro">
+        <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 12l2 2 4-4"/></svg> 30-day money-back</span>
+        <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 12l2 2 4-4"/></svg> Cancel in 2 clicks</span>
+        <span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 12l2 2 4-4"/></svg> Stripe secure checkout</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="bonus-card">
+  <div>
+    <span class="bonus-badge">Free bonus · $19 value</span>
+    <h3>"The Conversation Playbook" — included with every subscription</h3>
+    <p>Finding the truth is step one. Knowing what to do next is step two. Written by licensed relationship therapists.</p>
+    <ul class="bonus-list">
+      <li>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
+        Day-by-day script for the first 72 hours
+      </li>
+      <li>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
+        How to bring it up without a fight
+      </li>
+      <li>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 13l4 4L19 7"/></svg>
+        Recovery roadmap (whatever you decide)
+      </li>
+    </ul>
+  </div>
+  <div class="bonus-mock">
+    <p class="book-eyebrow">FREE E-BOOK</p>
+    <h4 class="book-title">The Conversation Playbook</h4>
+    <p class="book-sub">A therapist-written guide to what happens next.</p>
+    <p class="book-author">by <strong>Dr. Mara Holloway, LMFT</strong></p>
+  </div>
+</div>
+
+<div class="trust-grid">
+  <div class="trust-item">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+    <strong>100% private</strong>
+    <small>Encrypted end-to-end</small>
+  </div>
+  <div class="trust-item">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    <strong>30-day guarantee</strong>
+    <small>Money back if not satisfied</small>
+  </div>
+  <div class="trust-item">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+    <strong>Cancel anytime</strong>
+    <small>2 clicks from your account</small>
+  </div>
+</div>
+
+<section class="reviews-pw">
+  <div class="container">
+    <h2>1,247 people found the truth</h2>
+    <div class="rating">
+      <div class="stars">★★★★★</div>
+      <p>Excellent · 4.84 average on Trustpilot</p>
+    </div>
+    <div class="review-row">
+      <div class="head">
+        <div class="avatar">EM</div>
+        <div>
+          <strong>Emily M.</strong> <small>· United States · 2 days ago</small>
+        </div>
+      </div>
+      <p>"Found 3 active dating profiles he swore he deleted. The report even showed when he last logged in. I needed that closure."</p>
+    </div>
+    <div class="review-row">
+      <div class="head">
+        <div class="avatar">JR</div>
+        <div>
+          <strong>Jordan R.</strong> <small>· United Kingdom · 4 days ago</small>
+        </div>
+      </div>
+      <p>"Didn't find my partner on dating apps — but I was shocked by how many people I know from my neighborhood showed up. Wild and useful."</p>
+    </div>
+    <div class="review-row">
+      <div class="head">
+        <div class="avatar">SK</div>
+        <div>
+          <strong>Sarah K.</strong> <small>· Canada · 1 week ago</small>
+        </div>
+      </div>
+      <p>"My boyfriend told me he deleted all his dating apps after we got serious. The scan showed 4 profiles still active. Heartbroken but glad I know."</p>
+    </div>
+    <div class="review-row">
+      <div class="head">
+        <div class="avatar">MR</div>
+        <div>
+          <strong>Michael R.</strong> <small>· Australia · 5 days ago</small>
+        </div>
+      </div>
+      <p>"Used CheaterFind before our anniversary just to be sure. Clean scan. Best peace-of-mind gift I could've given myself."</p>
+    </div>
+  </div>
+</section>
+
+<section class="faq-pw">
+  <div class="container">
+    <h2>Got a question?</h2>
+    <details class="faq-item" open>
+      <summary>How does billing work?</summary>
+      <div class="faq-content">You're charged the discounted first-month price today. After 30 days, your plan auto-renews at the full monthly price shown. Cancel anytime — no fees, no questions.</div>
+    </details>
+    <details class="faq-item">
+      <summary>What if I don't find anything?</summary>
+      <div class="faq-content">That's the best outcome — and we still honor the 30-day money-back guarantee. Peace of mind is worth as much as a hit.</div>
+    </details>
+    <details class="faq-item">
+      <summary>How accurate are the matches?</summary>
+      <div class="faq-content">Every hit ships with a confidence score (0–100). Above 90% means a verified face match plus two other identifiers. We never claim certainty on matches under 70%.</div>
+    </details>
+    <details class="faq-item">
+      <summary>Is this legal?</summary>
+      <div class="faq-content">Yes. We only access publicly visible data on dating platforms — the same information any user sees when swiping. We're not affiliated with Tinder, Bumble, Hinge, Grindr, OkCupid, POF, or Feeld.</div>
+    </details>
+    <details class="faq-item">
+      <summary>Will they know I searched?</summary>
+      <div class="faq-content">Never. We use read-only searches on public data. We never log into anyone's account, never message anyone, and never leave traces.</div>
+    </details>
+  </div>
+</section>
+
+<div class="sticky-cta" id="stickyCta">
+  <div class="info">
+    <strong id="stickyPrice">$14.99 first month</strong>
+    <span>then $34.99/mo · cancel anytime</span>
+  </div>
+  <button class="btn btn-primary" onclick="document.getElementById('ctaBtn').click(); window.scrollTo({top:0,behavior:'smooth'});">Get report →</button>
+</div>
+
+<footer class="foot">
+  <p>CheaterFind uses AI to scan dating apps across 7 platforms. We are not affiliated with Tinder, Bumble, Hinge, Grindr, OkCupid, POF, or Feeld. We only use publicly available information and never use unauthorized scraping or automated access.</p>
+  <p>
+    <a href="index.html">Home</a>
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#">Refunds & Cancellations</a>
+    <a href="#">Support</a>
+  </p>
+  <p style="margin-top: 20px; opacity: 0.6;">© 2026 CheaterFind. All rights reserved.</p>
+</footer>
+
+<script>
+// Tier selection
+const tiers = document.querySelectorAll('.tier');
+const discEl = document.getElementById('discPrice');
+const fullEl = document.getElementById('fullPrice');
+const stickyPrice = document.getElementById('stickyPrice');
+
+function selectTier(t) {
+  tiers.forEach(x => x.classList.remove('selected'));
+  t.classList.add('selected');
+  const p = t.dataset.price;
+  const f = t.dataset.full;
+  discEl.textContent = '$' + p;
+  fullEl.textContent = '$' + f;
+  stickyPrice.textContent = `$${p} first month`;
+}
+tiers.forEach(t => t.addEventListener('click', () => selectTier(t)));
+
+// Timer countdown
+let secondsLeft = 9 * 60 + 54;
+const timerEl = document.getElementById('timer');
+setInterval(() => {
+  if (secondsLeft > 0) secondsLeft--;
+  const m = String(Math.floor(secondsLeft / 60)).padStart(2, '0');
+  const s = String(secondsLeft % 60).padStart(2, '0');
+  timerEl.textContent = `${m}:${s}`;
+}, 1000);
+
+// Sticky CTA appears after scroll past pricing
+const sticky = document.getElementById('stickyCta');
+window.addEventListener('scroll', () => {
+  const pricing = document.querySelector('.pricing-section').getBoundingClientRect();
+  sticky.classList.toggle('show', pricing.bottom < 0);
+}, { passive: true });
+
+// CTA placeholder
+document.getElementById('ctaBtn').addEventListener('click', () => {
+  alert('Demo: in production this would open Stripe Link / checkout. The selected tier and price are stored in state.');
+});
+</script>
+
+</body>
+</html>
